@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<title>Sales Performance — Horizon BigWing</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:16px;}
+body{background:#060A14;color:#E2E8F0;font-family:'DM Sans',sans-serif;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+
+#loader{position:fixed;inset:0;background:#060A14;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:1rem;}
+.lring{width:80px;height:80px;position:relative;margin-bottom:0.5rem;}
+.lring::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#F59E0B;animation:spin 0.9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.llogo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;background:#F59E0B;border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:'Exo 2',sans-serif;font-weight:900;font-size:1.1rem;color:#060A14;}
+.lbrand{font-family:'Exo 2',sans-serif;font-weight:900;font-size:1.2rem;color:#F59E0B;letter-spacing:2px;}
+.lsub{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#475569;letter-spacing:3px;}
+.ldots{display:flex;gap:7px;margin-top:0.3rem;}
+.ldots span{width:7px;height:7px;border-radius:50%;background:#F59E0B;animation:dp 1.2s infinite;}
+.ldots span:nth-child(2){animation-delay:0.2s;}
+.ldots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dp{0%,80%,100%{opacity:0.2;transform:scale(0.7);}40%{opacity:1;transform:scale(1);}}
+
+.hdr{background:#0D1526;border-bottom:1px solid rgba(255,255,255,0.07);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.hlogo{width:42px;height:42px;background:#F59E0B;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Exo 2',sans-serif;font-weight:900;font-size:0.9rem;color:#060A14;flex-shrink:0;}
+.htitle{font-family:'Exo 2',sans-serif;font-weight:800;font-size:1rem;color:#F59E0B;line-height:1.1;margin-left:10px;}
+.hsubt{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:#475569;letter-spacing:1px;margin-left:10px;}
+.hright{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.live{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#4ADE80;font-weight:600;}
+.ldot{width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.msel{background:#1A2540;border:1.5px solid rgba(245,158,11,0.4);border-radius:9px;padding:7px 10px;color:#F59E0B;font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;outline:none;cursor:pointer;max-width:120px;}
+
+.wrap{padding:14px;max-width:500px;margin:0 auto;}
+@media(min-width:900px){.wrap{max-width:1200px;}}
+
+.slbl{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:#475569;letter-spacing:2px;text-transform:uppercase;margin:16px 0 10px;display:flex;align-items:center;gap:8px;}
+.slbl::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.07);}
+
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(min-width:900px){.kgrid{grid-template-columns:repeat(6,1fr);}}
+.kcard{background:#0D1526;border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden;}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc);border-radius:14px 14px 0 0;}
+.kico{font-size:1.1rem;margin-bottom:6px;}
+.kval{font-family:'Exo 2',sans-serif;font-size:1.6rem;font-weight:800;color:var(--kc);line-height:1;margin-bottom:4px;}
+.klbl{font-size:0.72rem;color:#64748B;margin-bottom:3px;}
+.ksub{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:#94A3B8;}
+.kpr{display:flex;align-items:center;gap:6px;margin-top:8px;}
+.kbar{height:3px;background:#1A2540;border-radius:2px;overflow:hidden;flex:1;}
+.kfill{height:100%;border-radius:2px;}
+.kpct{font-family:'JetBrains Mono',monospace;font-size:0.65rem;font-weight:700;min-width:30px;text-align:right;}
+.kinfo{margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#475569;}
+
+.dgrid{display:grid;grid-template-columns:1fr;gap:10px;}
+@media(min-width:768px){.dgrid{grid-template-columns:repeat(3,1fr);}}
+.dcard{background:#0D1526;border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden;}
+.dcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--dc);border-radius:14px 14px 0 0;}
+.dhdr{display:flex;align-items:center;margin-bottom:14px;}
+.dav{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Exo 2',sans-serif;font-weight:900;font-size:0.95rem;color:#060A14;background:var(--dc);flex-shrink:0;}
+.dnm{font-family:'Exo 2',sans-serif;font-weight:800;font-size:0.9rem;color:var(--dc);flex:1;margin-left:10px;line-height:1.2;}
+.sbdg{font-size:0.6rem;font-family:'JetBrains Mono',monospace;padding:4px 8px;border-radius:6px;font-weight:700;white-space:nowrap;}
+.sg{background:rgba(74,222,128,0.15);color:#4ADE80;border:1px solid rgba(74,222,128,0.3);}
+.sa{background:rgba(245,158,11,0.15);color:#F59E0B;border:1px solid rgba(245,158,11,0.3);}
+.sr{background:rgba(244,63,94,0.15);color:#F43F5E;border:1px solid rgba(244,63,94,0.3);}
+.mlist{display:flex;flex-direction:column;gap:10px;}
+.mrow{}
+.mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.mnm{font-size:0.7rem;color:#475569;font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.mvl{font-size:0.75rem;font-family:'JetBrains Mono',monospace;color:#94A3B8;}
+.mvl b{color:#E2E8F0;font-weight:700;}
+.prow{display:flex;align-items:center;gap:6px;}
+.pbar{height:5px;background:#1A2540;border-radius:3px;overflow:hidden;flex:1;}
+.pfill{height:100%;border-radius:3px;}
+.ppct{font-family:'JetBrains Mono',monospace;font-size:0.65rem;font-weight:700;min-width:34px;text-align:right;}
+.dft{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);}
+.dfv{font-family:'Exo 2',sans-serif;font-weight:800;font-size:0.9rem;color:#F43F5E;text-align:center;}
+.dfl{font-size:0.6rem;color:#475569;font-family:'JetBrains Mono',monospace;text-align:center;margin-top:2px;}
+
+.cg{color:#4ADE80!important;}.ca{color:#F59E0B!important;}.cr{color:#F43F5E!important;}
+.bg{background:#4ADE80!important;}.ba{background:#F59E0B!important;}.br{background:#F43F5E!important;}
+
+.chcard{background:#0D1526;border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.07);}
+.chttl{font-family:'Exo 2',sans-serif;font-weight:700;font-size:0.9rem;color:#E2E8F0;margin-bottom:14px;}
+.mbitem{margin-bottom:12px;}
+.mbtop{display:flex;justify-content:space-between;margin-bottom:5px;}
+.mbnm{font-size:0.75rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;}
+.mbcnt{font-size:0.75rem;font-family:'JetBrains Mono',monospace;color:#E2E8F0;font-weight:600;}
+.mbtrack{height:11px;background:#1A2540;border-radius:6px;overflow:hidden;display:flex;}
+.mbseg{height:100%;}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;}
+.li{display:flex;align-items:center;gap:5px;font-size:0.68rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;}
+.ld{width:9px;height:9px;border-radius:3px;}
+
+.hcard{background:#0D1526;border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.07);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:420px;}
+th{font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#475569;text-align:left;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.07);white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.03);color:#94A3B8;font-size:0.75rem;}
+tr:last-child td{border-bottom:none;}
+.tdn{font-weight:600;color:#E2E8F0;white-space:nowrap;}
+.htag{font-family:'JetBrains Mono',monospace;font-size:0.58rem;padding:2px 6px;border-radius:4px;background:#1A2540;color:#475569;margin-left:4px;}
+
+.frow{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+@media(min-width:600px){.frow{flex-direction:row;}}
+.fsel{background:#1A2540;border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:10px 12px;color:#94A3B8;font-size:0.75rem;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;width:100%;}
+.stw{background:#0D1526;border-radius:14px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;}
+.sti{overflow-x:auto;}
+.st{width:100%;border-collapse:collapse;min-width:640px;}
+.st th{background:#1A2540;font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#475569;padding:9px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,0.07);}
+.st td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.03);color:#94A3B8;white-space:nowrap;font-size:0.74rem;}
+.st tr:last-child td{border-bottom:none;}
+.st tr:hover td{background:rgba(255,255,255,0.02);}
+.dp{font-size:0.62rem;font-family:'JetBrains Mono',monospace;padding:3px 7px;border-radius:5px;font-weight:700;}
+.mp{font-size:0.74rem;font-weight:700;color:#E2E8F0;}
+.tick{color:#4ADE80;font-weight:700;}.dash{color:#334155;}
+.dv{color:#F43F5E;font-family:'JetBrains Mono',monospace;}
+.amt{font-family:'JetBrains Mono',monospace;}
+.pgn{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.68rem;color:#475569;font-family:'JetBrains Mono',monospace;flex-wrap:wrap;gap:6px;}
+.pbtns{display:flex;gap:5px;flex-wrap:wrap;}
+.pbtn{background:#1A2540;border:1px solid rgba(255,255,255,0.07);border-radius:7px;padding:5px 11px;color:#94A3B8;font-size:0.68rem;cursor:pointer;font-family:'JetBrains Mono',monospace;}
+.pbtn.active{background:#F59E0B;color:#060A14;border-color:#F59E0B;font-weight:700;}
+.footer{text-align:center;padding:20px 16px 30px;font-size:0.62rem;color:#334155;font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.empty{text-align:center;padding:20px;color:#475569;font-size:0.82rem;}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="lring"><div class="llogo">HH</div></div>
+  <div class="lbrand">HORIZON BIGWING</div>
+  <div class="lsub">SALES DASHBOARD</div>
+  <div class="ldots"><span></span><span></span><span></span></div>
+</div>
+
+<div class="hdr">
+  <div style="display:flex;align-items:center;flex:1;">
+    <div class="hlogo">HH</div>
+    <div>
+      <div class="htitle">SALES PERFORMANCE</div>
+      <div class="hsubt">HORIZON BIGWING · RANCHI</div>
+    </div>
+  </div>
+  <div class="hright">
+    <div class="live"><div class="ldot"></div>LIVE</div>
+    <select class="msel" id="monthSel" onchange="onMonthChange()">
+      <option value="">Loading...</option>
+    </select>
+  </div>
+</div>
+
+<div class="wrap" id="mainContent" style="display:none;">
+  <div class="slbl">📊 Overall This Month</div>
+  <div class="kgrid" id="kpiGrid"></div>
+
+  <div class="slbl">👤 DSE Performance</div>
+  <div class="dgrid" id="dseGrid"></div>
+
+  <div class="slbl">🏍️ Model-wise Sales</div>
+  <div class="chcard">
+    <div class="chttl">Units Sold by Model</div>
+    <div id="modelBars"></div>
+    <div class="leg" id="modelLeg"></div>
+  </div>
+
+  <div class="slbl">🤝 Other Sales</div>
+  <div class="hcard">
+    <table>
+      <thead><tr><th>DSE</th><th>UNITS</th><th>EW</th><th>AMC</th><th>RSA</th><th>ACC ₹</th><th>HELMET</th><th>DISC ₹</th></tr></thead>
+      <tbody id="helperBody"></tbody>
+    </table>
+  </div>
+
+  <div class="slbl">📋 All Sales Records</div>
+  <div class="frow">
+    <select class="fsel" id="fDSE" onchange="renderTable()"><option value="">All DSE</option></select>
+    <select class="fsel" id="fModel" onchange="renderTable()"><option value="">All Models</option></select>
+    <select class="fsel" id="fAddon" onchange="renderTable()">
+      <option value="">All Records</option>
+      <option value="ew">With EW</option>
+      <option value="rsa">With RSA</option>
+      <option value="amc">With AMC</option>
+      <option value="discount">With Discount</option>
+    </select>
+  </div>
+  <div class="stw">
+    <div class="sti">
+      <table class="st">
+        <thead><tr><th>DATE</th><th>CUSTOMER</th><th>MODEL</th><th>DSE</th><th>EW</th><th>AMC</th><th>RSA</th><th>HELMET</th><th>ACC ₹</th><th>DISC ₹</th><th>TOTAL ₹</th></tr></thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </div>
+    <div class="pgn">
+      <span id="pageInfo"></span>
+      <div class="pbtns" id="pageBtns"></div>
+    </div>
+  </div>
+</div>
+<div class="footer">HORIZON BIGWING · SALES DASHBOARD · RANCHI 2026</div>
+
+<script>
+// ── APNA URL YAHAN DAALO ──
+const API = 'https://script.google.com/macros/s/AKfycbzXnkjVnKvVf1iMGN1PmBKC6gcrFq0ziuQ1aBXQ8t9BWpcw5LNFRc-Io9D__iFk8Xy3/exec';
+
+const DC={'SAMSON SINHA':'#F59E0B','ABHISHEK CHHETRY':'#38BDF8','RADHA KUMARI':'#4ADE80'};
+const DEF='#A78BFA';
+let AR=[],CP=1,ALL_MONTHS=[];
+const PG=15;
+
+async function loadData(month,year){
+  try{
+    const url=API+'?action=data&month='+encodeURIComponent(month||'')+'&year='+encodeURIComponent(year||'');
+    const res=await fetch(url);
+    const data=await res.json();
+    return data;
+  }catch(e){
+    document.getElementById('loader').innerHTML='<div style="font-family:JetBrains Mono,monospace;color:#F43F5E;font-size:0.85rem;padding:2rem;text-align:center;line-height:2.5">⚠️ ERROR<br>'+e.message+'<br><br><button onclick="location.reload()" style="background:#F59E0B;color:#060A14;border:none;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85rem">RETRY</button></div>';
+    return null;
+  }
+}
+
+window.onload=async function(){
+  const data=await loadData('','');
+  if(!data)return;
+  ALL_MONTHS=data.allMonths||[];
+  const sel=document.getElementById('monthSel');
+  sel.innerHTML='';
+  ALL_MONTHS.forEach((m,i)=>{
+    const o=document.createElement('option');
+    o.value=m.month+'||'+m.year;
+    o.textContent=m.label;
+    if(i===0)o.selected=true;
+    sel.appendChild(o);
+  });
+  renderAll(data);
+  document.getElementById('loader').style.display='none';
+  document.getElementById('mainContent').style.display='block';
+};
+
+async function onMonthChange(){
+  document.getElementById('loader').style.display='flex';
+  document.getElementById('mainContent').style.display='none';
+  const v=document.getElementById('monthSel').value;
+  const p=v?v.split('||'):['',''];
+  const data=await loadData(p[0],p[1]);
+  if(!data)return;
+  renderAll(data);
+  document.getElementById('loader').style.display='none';
+  document.getElementById('mainContent').style.display='block';
+}
+
+function renderAll(d){
+  rKPI(d.overall);
+  rDSE(d.dsePerformance);
+  rChart(d.modelBreakdown,d.dsePerformance);
+  rHelper(d.helperSales);
+  AR=d.records||[];
+  rFilters();
+  CP=1;
+  renderTable();
+}
+
+function rKPI(o){
+  const ks=[
+    {i:'🏍️',l:'Units Sold',  v:o.units.ach,      s:'Target: '+o.units.tgt,            p:o.units.pct,      c:'#F59E0B',cur:0},
+    {i:'🛡️',l:'EW Attached', v:o.ew.ach,          s:'Target: '+o.ew.tgt,               p:o.ew.pct,         c:'#14B8A6',cur:0},
+    {i:'🔧',l:'AMC Attached',v:o.amc.ach,         s:'Target: '+o.amc.tgt,              p:o.amc.pct,        c:'#A78BFA',cur:0},
+    {i:'🚨',l:'RSA Attached',v:o.rsa.ach,         s:'Target: '+o.rsa.tgt,              p:o.rsa.pct,        c:'#38BDF8',cur:0},
+    {i:'🎽',l:'Accessories', v:o.accessories.ach, s:'Target: ₹'+f(o.accessories.tgt),  p:o.accessories.pct,c:'#FB923C',cur:1},
+    {i:'🏷️',l:'Avg Discount',v:o.avgDiscount,     s:'Total: ₹'+f(o.totalDiscount),     p:null,             c:'#F43F5E',cur:1},
+  ];
+  document.getElementById('kpiGrid').innerHTML=ks.map(k=>{
+    const dv=k.cur?'₹'+f(k.v):k.v;
+    const pr=k.p!==null
+      ?'<div class="kpr"><div class="kbar"><div class="kfill '+pc('b',k.p)+'" style="width:'+k.p+'%"></div></div><span class="kpct '+pc('c',k.p)+'">'+k.p+'%</span></div>'
+      :'<div class="kinfo">INFO ONLY</div>';
+    return '<div class="kcard" style="--kc:'+k.c+'"><div class="kico">'+k.i+'</div><div class="kval">'+dv+'</div><div class="klbl">'+k.l+'</div><div class="ksub">'+k.s+'</div>'+pr+'</div>';
+  }).join('');
+}
+
+function rDSE(list){
+  if(!list||!list.length){document.getElementById('dseGrid').innerHTML='<div class="empty">No target data.</div>';return;}
+  document.getElementById('dseGrid').innerHTML=list.map(d=>{
+    const col=DC[d.dseName]||DEF,ini=d.dseName.split(' ').map(w=>w[0]).slice(0,2).join('');
+    const sc=d.status==='ON TRACK'?'sg':d.status==='AT RISK'?'sa':'sr';
+    const ms=[
+      {n:'UNITS',      a:d.units.ach,      t:d.units.tgt,      p:d.units.pct,      c:0},
+      {n:'EW',         a:d.ew.ach,         t:d.ew.tgt,         p:d.ew.pct,         c:0},
+      {n:'AMC',        a:d.amc.ach,        t:d.amc.tgt,        p:d.amc.pct,        c:0},
+      {n:'RSA',        a:d.rsa.ach,        t:d.rsa.tgt,        p:d.rsa.pct,        c:0},
+      {n:'ACCESSORIES',a:d.accessories.ach,t:d.accessories.tgt,p:d.accessories.pct,c:1},
+      {n:'HELMET',     a:d.helmet.ach,     t:d.helmet.tgt,     p:d.helmet.pct,     c:0},
+    ].map(m=>{
+      const av=m.c?'₹'+f(m.a):m.a,tv=m.c?'₹'+f(m.t):m.t;
+      return '<div class="mrow"><div class="mtop"><span class="mnm">'+m.n+'</span><span class="mvl"><b>'+av+'</b> / '+tv+'</span></div><div class="prow"><div class="pbar"><div class="pfill '+pc('b',m.p)+'" style="width:'+m.p+'%"></div></div><span class="ppct '+pc('c',m.p)+'">'+m.p+'%</span></div></div>';
+    }).join('');
+    return '<div class="dcard" style="--dc:'+col+'"><div class="dhdr"><div class="dav">'+ini+'</div><div class="dnm">'+d.dseName+'</div><span class="sbdg '+sc+'">'+d.status+'</span></div><div class="mlist">'+ms+'</div><div class="dft"><div><div class="dfv">₹'+f(d.avgDiscount)+'</div><div class="dfl">AVG DISC</div></div><div><div class="dfv">₹'+f(d.totalDiscount)+'</div><div class="dfl">TOTAL DISC</div></div><div><div class="dfv">'+d.totalSales+'</div><div class="dfl">SALES</div></div></div></div>';
+  }).join('');
+}
+
+function rChart(models,dseList){
+  if(!models||!models.length){document.getElementById('modelBars').innerHTML='<div class="empty">No data.</div>';return;}
+  const max=Math.max(...models.map(m=>m.total));
+  const dseNm=(dseList||[]).map(d=>d.dseName);
+  document.getElementById('modelBars').innerHTML=models.map(m=>{
+    const segs=dseNm.map(dse=>{const c=m.byDSE[dse]||0,w=max>0?(c/max)*100:0;return c>0?'<div class="mbseg" style="width:'+w+'%;background:'+(DC[dse]||DEF)+'"></div>':'';}).join('');
+    return '<div class="mbitem"><div class="mbtop"><span class="mbnm">'+m.model+'</span><span class="mbcnt">'+m.total+' units</span></div><div class="mbtrack">'+segs+'</div></div>';
+  }).join('');
+  document.getElementById('modelLeg').innerHTML=dseNm.map(dse=>'<div class="li"><div class="ld" style="background:'+(DC[dse]||DEF)+'"></div>'+dse.split(' ')[0]+'</div>').join('');
+}
+
+function rHelper(helpers){
+  if(!helpers||!helpers.length){document.getElementById('helperBody').innerHTML='<tr><td colspan="8" class="empty">No other sales.</td></tr>';return;}
+  document.getElementById('helperBody').innerHTML=helpers.map(h=>'<tr><td><span class="tdn">'+h.dseName+'</span><span class="htag">HELPER</span></td><td>'+h.units+'</td><td>'+h.ew+'</td><td>'+h.amc+'</td><td>'+h.rsa+'</td><td class="amt">₹'+f(h.accessories)+'</td><td>'+h.helmet+'</td><td class="dv">₹'+f(h.discount)+'</td></tr>').join('');
+}
+
+function rFilters(){
+  const ds=[...new Set(AR.map(r=>r.dse))],ms=[...new Set(AR.map(r=>r.model))];
+  const fd=document.getElementById('fDSE');fd.innerHTML='<option value="">All DSE</option>';
+  ds.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;fd.appendChild(o);});
+  const fm=document.getElementById('fModel');fm.innerHTML='<option value="">All Models</option>';
+  ms.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;fm.appendChild(o);});
+}
+
+function getFilt(){
+  const dse=document.getElementById('fDSE').value,model=document.getElementById('fModel').value,addon=document.getElementById('fAddon').value;
+  return AR.filter(r=>{
+    if(dse&&r.dse!==dse)return false;
+    if(model&&r.model!==model)return false;
+    if(addon==='ew'&&!r.ew)return false;
+    if(addon==='rsa'&&!r.rsa)return false;
+    if(addon==='amc'&&!r.amc)return false;
+    if(addon==='discount'&&!r.discount)return false;
+    return true;
+  });
+}
+
+function renderTable(){
+  const filt=getFilt(),total=filt.length,pages=Math.ceil(total/PG)||1;
+  if(CP>pages)CP=1;
+  const start=(CP-1)*PG,sl=filt.slice(start,start+PG);
+  document.getElementById('salesBody').innerHTML=sl.map(r=>{
+    const col=DC[r.dse]||DEF,ini=r.dse.split(' ').map(w=>w[0]).slice(0,2).join('');
+    return '<tr><td>'+r.date+'</td><td>'+r.customer+'</td><td><span class="mp">'+r.model+'</span></td><td><span class="dp" style="background:'+col+'22;color:'+col+'">'+ini+'</span></td><td>'+(r.ew?'<span class="tick">✓</span>':'<span class="dash">—</span>')+'</td><td>'+(r.amc?'<span class="tick">✓</span>':'<span class="dash">—</span>')+'</td><td>'+(r.rsa?'<span class="tick">✓</span>':'<span class="dash">—</span>')+'</td><td>'+(r.helmet?'<span class="tick">✓</span>':'<span class="dash">—</span>')+'</td><td class="amt">₹'+f(r.accessories)+'</td><td class="dv">'+(r.discount>0?'₹'+f(r.discount):'<span class="dash">—</span>')+'</td><td class="amt">₹'+f(r.total)+'</td></tr>';
+  }).join('');
+  document.getElementById('pageInfo').textContent=total===0?'No records':'Showing '+(start+1)+'–'+Math.min(start+PG,total)+' of '+total;
+  let b='';for(let i=1;i<=pages;i++)b+='<button class="pbtn'+(i===CP?' active':'')+'" onclick="goPage('+i+')">'+i+'</button>';
+  document.getElementById('pageBtns').innerHTML=b;
+}
+
+function goPage(p){CP=p;renderTable();}
+function pc(t,p){return p>=80?(t==='b'?'bg':'cg'):p>=50?(t==='b'?'ba':'ca'):(t==='b'?'br':'cr');}
+function f(n){if(!n||n===0)return'0';if(n>=100000)return(n/100000).toFixed(1)+'L';if(n>=1000)return(n/1000).toFixed(1)+'K';return Math.round(n).toString();}
+</script>
+</body>
+</html>
